@@ -35,11 +35,15 @@ const STORAGE_KEY_BEST = 'najbolji';
 // klase
 class Cigla {
     constructor(x, y, w, h, boja) {
+        //pozicije ciglice
         this.x = x; 
         this.y = y; 
+        // sirina i visina
         this.w = w; 
         this.h = h;
+        // bool sluzi za counting i da znam jel prikazujem
         this.ziva = true;
+        // kozmetika
         this.boja = boja;
     }
 
@@ -61,11 +65,15 @@ class Cigla {
 
 class Palica {
     constructor() {
+        //dimenzije
         this.w = Math.max(VELICINA_PALICE.w, VELICINA_PALICE_MIN.w);
         this.h = VELICINA_PALICE.h;
+        //pozicija
         this.x = (KANVAS_SIRINA - this.w) / 2;
         this.y = KANVAS_VISINA - POMAK_PALICE_OD_DNA;
+        //konstanta neka brzina kaj sam dobio eksperimentiranjem da je ugodno za igrat
         this.speed = 8;
+        //boolovi da se zna u koju stranu dodajem brzinu
         this.pomakLijevo = false;
         this.pomakDesno = false;
     }
@@ -73,6 +81,8 @@ class Palica {
     update() {
         if (this.pomakLijevo) this.x -= this.speed;
         if (this.pomakDesno) this.x += this.speed;
+
+        //osiguraj da mi palica ne pobjegne iz igrice
         if (this.x < 0) this.x = 0;
         if (this.x + this.w > KANVAS_SIRINA) this.x = KANVAS_SIRINA - this.w;
     }
@@ -91,11 +101,15 @@ class Palica {
 class Loptica {
     constructor(pocetniX, pocetniY) {
         this.size = VELICINA_LOPTE;
+        //pozicije
         this.x = pocetniX - this.size / 2;
         this.y = pocetniY - this.size;
+        //brzine izrazene u komponentnama
         this.vx = 0;
         this.vy = 0;
+        //skalar brzine
         this.brzina = POCETNA_BRZINA_LOPTE;
+        //bool da znam kako da upravljam ovisno jel se krece il ne
         this.uPokretu = false;
     }
 
@@ -128,9 +142,12 @@ class Loptica {
         ctx.fillStyle = 'rgba(0,0,0,0.2)';
         ctx.fillRect(this.x, this.y + this.size - 2, this.size, 2);
     }
-
+    // tu sam si napravio funkciju kao nekakv malo jači getter da mie lakše baratat s kolizijama
+    // realno sam mogo sve pojedinacno dohvatit dolje al ovak je preglednije
     kvadrat() { return { x: this.x, y: this.y, w: this.size, h: this.size }; }
 
+
+    //malo jača matiša za pravilno odbijanje lopte nadjem centar lopte i poziciju pa ju znam otkud odbit vx mi je brzina po x osi pa znam gdje treba odgurnut
     odbijOdPalice(palica) {
         const centarLopte = this.x + this.size / 2;
         const rel = (centarLopte - palica.x) / palica.w;
@@ -138,7 +155,7 @@ class Loptica {
         this.vx = (rel < 0.5 ? -1 : 1) * this.brzina;
         this.y = palica.y - this.size - 0.1;
     }
-
+    //najbolje ubrzat po 10 posto svaki put da se ne desi šumaher nakon 8 cigle
     ubrzaj(mnozitelj = 1.1) {
         this.brzina = Math.min(MAKS_BRZINA_LOPTE, this.brzina * mnozitelj);
         const znakX = this.vx < 0 ? -1 : 1;
@@ -161,13 +178,14 @@ class PoljeCigli {
         this.offsetTop = 70;
         this.izradi();
     }
-
+    // radim matricu cigle i sve spremam unutra da se to fino zabilježi
     izradi() {
         this.cigle = [];
         for (let r = 0; r < REDOVI_CIGLE; r++) {
             for (let c = 0; c < STUPCI_CIGLE; c++) {
                 const x = this.offsetLeft + c * (this.w + RAZMAK_X_CIGLA);
                 const y = this.offsetTop + r * (this.h + RAZMAK_Y_CIGLA);
+                //šaltanje boja po zadatku ali i da se mogu lagano nove ubaciti
                 const boja = BOJE_CIGLI[r % BOJE_CIGLI.length];
                 this.cigle.push(new Cigla(x, y, this.w, this.h, boja));
             }
@@ -177,7 +195,7 @@ class PoljeCigli {
     iscrtaj(ctx) {
         this.cigle.forEach(b => b.iscrtaj(ctx));
     }
-
+    // klasicna for petlja pogleda poziciju i dimenziju cigli poziciju i dimenziju loptice tu nam dodje korisna ona funkcija kvadrat od prije
     provjeriSudare(loptica) {
         const kv = loptica.kvadrat();
         for (let i = 0; i < this.cigle.length; i++) {
@@ -190,7 +208,8 @@ class PoljeCigli {
                 if (Math.abs(overlapX - overlapY) < 2) {
                     loptica.vx = -loptica.vx;
                     loptica.vy = -loptica.vy;
-                    loptica.ubrzaj(1.08);
+
+                    loptica.ubrzaj(1.1);
                 } else if (overlapX > overlapY) {
                     loptica.vy = -loptica.vy;
                 } else {
@@ -268,12 +287,14 @@ function crtajPocetniEkran() {
 }
 //game logic sto se desava unutar svakog frejma u igrici sto nam je omogucila bozanstvena funkcija requestAnimationFrame
 function update() {
+    //ako je nesto sto nije igra vrati lopticu da ne skakuce jadna po platnu
     if (pocetakEkran || kraj || pobjeda) {
         if (!loptica.uPokretu) loptica.postaviNaPalicu(palica);
         palica.update();
         return;
     }
 
+    //ako se nesto promjenilo od smjera brzine ili pozicije
     palica.update();
     loptica.update();
 
@@ -313,7 +334,10 @@ function update() {
 //grafika
 
 function draw() {
+
+    // ovo sam mogo i sa cssom za pozadinu ali ovako je lakse upravljat
     crtajPozadinu();
+
     polje.iscrtaj(ctx);
     palica.iscrtaj(ctx);
     loptica.iscrtaj(ctx);
