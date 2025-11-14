@@ -1,3 +1,18 @@
+/* nekekav overview koda : ovdje sam implementirao nekakav krnji MVC kao sto sam ucio na predmetu 
+oblikovni obrasci i to mi je dosta pomoglo da ovo nekako organizirano koliko toliko sredim 
+imamo 3 komponente samog koda znaci nekakav kontroler nasa funkcija bindevents koja postavlja eventlistener 
+za pritiske samih gumbiju pa imamo nekakav model koji bi nam bile klase i na kraju view sto bi bilo ovo
+crtanje po canvasu. Jako jednostavan game design glavna mašinerija same animacije se krije u 
+funkciji requestAnimationFrame() koja po svakom frejmu unutar browsera kreira novu situaciju i iznova crta 
+razlicite elemente. Da si olaksam samo pracenje cigli osim sto smo na predavanju ucili ono kreiranje ponavljajucih elemenata 
+u htmlu nekako sam nasao bolji nacin da kreiram tvornicu cigli koja instancira vec gotove objekte cigle i drzi njihove 
+reference u svojoj matrici pa sam imao pregled kako se dogadja koja kolizija s njima da ih micem sa platna, dodajem Bodove ,
+ubrzavam lopticu i tako dalje ostatak implementacija matematika za same kolizije nacine mjenjanja smjera loptice mozete pronaci ispod u kodu. Imam 
+par glavnih klasa kao sto su cigla palica loptica i polje cigli sa kojima je znatno lakse operirati nego da sam te sve vrijednosti drzao po nekakvim 
+varijablama. oni su taj takozvani model te imaju svoje metode za update odnosno ponasanje neko koje je uvjetovano posebnim eventima (kolizija pritisak tipke
+etc) */
+
+
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -260,6 +275,7 @@ function bindEvents() {
     });
 }
 
+//tu je ovaj graficki dio koriste se klasicne funkcije fillRect fillTExt fillStyle koje su obradjene na predavanjima dosta intuitivno
 function crtajPozadinu() {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, KANVAS_SIRINA, KANVAS_VISINA);
@@ -288,6 +304,7 @@ function crtajPocetniEkran() {
 //game logic sto se desava unutar svakog frejma u igrici sto nam je omogucila bozanstvena funkcija requestAnimationFrame
 function update() {
     //ako je nesto sto nije igra vrati lopticu da ne skakuce jadna po platnu
+    //nekakav primitivni oblikovni obrazac stejtova
     if (pocetakEkran || kraj || pobjeda) {
         if (!loptica.uPokretu) loptica.postaviNaPalicu(palica);
         palica.update();
